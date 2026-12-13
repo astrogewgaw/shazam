@@ -1,3 +1,3 @@
-from shazam.core import TELRing, FRBRing
+from shazam.core import FRBBUFKEY, FRBHDRKEY, TELBUFKEY, TELHDRKEY, FRBRing, TELRing
 
-__all__ = ["TELRing", "FRBRing"]
+__all__ = ["TELRing", "FRBRing", "TELHDRKEY", "TELBUFKEY", "FRBHDRKEY", "FRBBUFKEY"]
