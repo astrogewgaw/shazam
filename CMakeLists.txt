@@ -30,15 +30,16 @@ CPMAddPackage("gh:TheLartians/PackageProject.cmake@1.8.0")
 
 add_library(
   ${PROJECT_NAME}
-  ${CMAKE_CURRENT_SOURCE_DIR}/include/shazam/hdr.h ${CMAKE_CURRENT_SOURCE_DIR}/include/shazam/tel.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/include/shazam/frb.h ${CMAKE_CURRENT_SOURCE_DIR}/src/tel.cc
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/frb.cc
+  ${PROJECT_SOURCE_DIR}/include/shazam/hdr.h ${PROJECT_SOURCE_DIR}/include/shazam/tel.h
+  ${PROJECT_SOURCE_DIR}/include/shazam/frb.h ${PROJECT_SOURCE_DIR}/src/tel.cc
+  ${PROJECT_SOURCE_DIR}/src/frb.cc
 )
 set_target_properties(
   ${PROJECT_NAME}
   PROPERTIES CXX_STANDARD 17
              CXX_EXTENSIONS NO
              CXX_STANDARD_REQUIRED YES
+             POSITION_INDEPENDENT_CODE ON
 )
 target_enable_lto(${PROJECT_NAME} optimized)
 target_link_libraries(${PROJECT_NAME})
@@ -54,8 +55,8 @@ packageProject(
   VERSION ${PROJECT_VERSION}
   COMPATIBILITY SameMajorVersion
   BINARY_DIR ${PROJECT_BINARY_DIR}
-  INCLUDE_DIR ${PROJECT_SOURCE_DIR}/include
   VERSION_HEADER "${VERSION_HEADER_LOCATION}"
+  INCLUDE_DIR ${PROJECT_SOURCE_DIR}/include
   INCLUDE_DESTINATION include/${PROJECT_NAME}-${PROJECT_VERSION}
 )
 
@@ -77,14 +78,6 @@ execute_process(
 )
 list(APPEND CMAKE_PREFIX_PATH "${NB_DIR}")
 find_package(nanobind CONFIG REQUIRED)
-nanobind_add_module(
-  ${PYTHON_EXT_NAME}
-  ${CMAKE_CURRENT_SOURCE_DIR}/include/shazam/hdr.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/include/shazam/tel.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/include/shazam/frb.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/tel.cc
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/frb.cc
-  ${CMAKE_CURRENT_SOURCE_DIR}/python/shazam/bind.cc
-)
-target_link_libraries(${PYTHON_EXT_NAME} PUBLIC)
+nanobind_add_module(${PYTHON_EXT_NAME} ${PROJECT_SOURCE_DIR}/python/shazam/bind.cc)
+target_link_libraries(${PYTHON_EXT_NAME} PRIVATE ${PROJECT_NAME})
 install(TARGETS ${PYTHON_EXT_NAME} LIBRARY DESTINATION ${PROJECT_NAME})

@@ -1,4 +1,4 @@
-#include "../include/shazam/frb.h"
+#include "shazam/frb.h"
 
 #include <cstring>
 #include <stdexcept>

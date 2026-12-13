@@ -1,4 +1,4 @@
-#include "../include/shazam/tel.h"
+#include "shazam/tel.h"
 
 #include <cstring>
 #include <stdexcept>

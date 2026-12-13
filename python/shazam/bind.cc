@@ -6,9 +6,9 @@
 
 #include <stdexcept>
 
-#include "../../include/shazam/frb.h"
-#include "../../include/shazam/hdr.h"
-#include "../../include/shazam/tel.h"
+#include "shazam/frb.h"
+#include "shazam/hdr.h"
+#include "shazam/tel.h"
 
 using namespace shazam;
 namespace nb = nanobind;
