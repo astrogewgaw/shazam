@@ -91,6 +91,17 @@ TEST_CASE("flipband flips the sign and moves the frequency by the bandwidth") {
   CHECK(hdr->ScanTab[0].source.freq[0] == doctest::Approx(f0));
 }
 
+TEST_CASE("the band edges do not move when the band is flipped") {
+  auto hdr = makehdr(makeinfo(64, 1, true));
+  HeaderInfo before = parsehdr(hdr.get());
+  flipband(hdr.get());
+  HeaderInfo after = parsehdr(hdr.get());
+  CHECK(before.flipped);
+  CHECK_FALSE(after.flipped);
+  CHECK(after.fh == doctest::Approx(before.fh));
+  CHECK(after.fl == doctest::Approx(before.fl));
+}
+
 TEST_CASE("TEL ring buffer round trip with signed data") {
   TELRing::destroy(TESTTELHDR, TESTTELBUF);
   HeaderInfo info = makeinfo(64, 3);

@@ -46,7 +46,9 @@ namespace shazam {
                   ? hdr->corr.daspar.gsb_final_bw * gen->SampInterval / hdr->corr.corrpar.clock
                   : 0.0;
     info.bw = info.nf * info.df;
-    if (info.flipped) info.fh = info.fh + info.bw - 0.5 * info.df;
+    /** With net_sign = -1, freq[0] is at the bottom of the band. flipband moves it up by the **/
+    /** bandwidth (as Ares does), so fh must be freq[0] + bw here for the two to agree.      **/
+    if (info.flipped) info.fh = info.fh + info.bw;
     info.fl = info.fh - info.bw + 0.5 * info.df;
 
     /** Observation parameters. The per-beam arrays use the first beam slot. **/
@@ -93,7 +95,7 @@ namespace shazam {
     hdr->corr.corrpar.channels = info.nf;
     hdr->corr.corrpar.f_step = (float)(info.df * 1e6);
     scan->source.net_sign[0] = info.flipped ? -1 : 1;
-    scan->source.freq[0] = (info.flipped ? info.fh - info.bw + 0.5 * info.df : info.fh) * 1e6;
+    scan->source.freq[0] = (info.flipped ? info.fh - info.bw : info.fh) * 1e6;
     hdr->corr.daspar.gsb_final_bw = 1;
     hdr->corr.daspar.gsb_acq_bw = info.bw;
     hdr->corr.corrpar.clock = (float)(2.0 * info.bw * 1e6);
