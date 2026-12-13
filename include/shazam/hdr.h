@@ -2,6 +2,10 @@
 #define SHAZAM_HDR_H
 
 #include <sys/shm.h>
+#include <sys/time.h>
+
+#include <string>
+#include <vector>
 
 namespace shazam {
 #ifdef __cplusplus
@@ -607,12 +611,77 @@ namespace shazam {
 #endif
 
   enum MODE { READ, WRITE };
-  constexpr char ANTENNAS[30][4]
+
+  /** Number of real antennas at the GMRT. Bit i of an antenna mask is ANTENNAS[i]. **/
+  constexpr int NANTENNAS = 30;
+  constexpr char ANTENNAS[NANTENNAS][4]
       = {"C00", "C01", "C02", "C03", "C04", "C05", "C06", "C08", "C09", "C10",
          "C11", "C12", "C13", "C14", "E02", "E03", "E04", "E05", "E06", "S01",
          "S02", "S03", "S04", "S06", "W01", "W02", "W03", "W04", "W05", "W06"};
 
-  constexpr char BEAMTYPES[7][6] = {"IA", "PA", "VLT", "PC", "CDP", "PASV", "MISC"};
+  /** Beam types. The header stores them 1-based: BeamType = 1 is IA, 2 is PA, ... **/
+  constexpr int NBEAMTYPES = 7;
+  constexpr char BEAMTYPES[NBEAMTYPES][6] = {"IA", "PA", "VLT", "PC", "CDP", "PASV", "MISC"};
+
+  /** Everything arachne and friends need from a BeamHeaderType, in friendly units. **/
+  struct HeaderInfo {
+    /** Data parameters. **/
+    int nf = 0;            // Number of channels.
+    double fh = 0.0;       // Highest frequency (MHz).
+    double fl = 0.0;       // Lowest frequency (MHz).
+    double df = 0.0;       // Channel width (MHz).
+    double bw = 0.0;       // Bandwidth (MHz).
+    double dt = 0.0;       // Sampling time (s).
+    int nbits = 8;         // Bits per sample.
+    int nstokes = 1;       // Number of Stokes parameters.
+    bool flipped = false;  // True if net_sign == -1, i.e. channel 0 is the lowest frequency.
+
+    /** Observation parameters. **/
+    double ra = 0.0;   // Apparent RA of the pointing (radians).
+    double dec = 0.0;  // Apparent DEC of the pointing (radians).
+    std::string source;
+    std::string beammode;
+    std::string observer;
+    std::string gtaccode;
+    std::string gtactitle;
+    unsigned int antmaskpol1 = 0;
+    unsigned int antmaskpol2 = 0;
+    std::vector<std::string> antspol1;
+    std::vector<std::string> antspol2;
+
+    /** Beam tiling and steering parameters. **/
+    int beamid = 0;
+    int hostid = 0;
+    int nbeams = 0;  // Total number of steered beams, across all hosts.
+    std::string hostname;
+    int npcbaselines = 0;
+    int nbeamspernode = 0;  // Number of beams in this host's ring buffers.
+    std::vector<double> beamras;   // RA of each beam on this host (radians).
+    std::vector<double> beamdecs;  // DEC of each beam on this host (radians).
+  };
+
+  /** Parse a header into a HeaderInfo. **/
+  HeaderInfo parsehdr(const BeamHeaderType* hdr);
+
+  /** Write a HeaderInfo into a header. The inverse of parsehdr, for the fields it covers. **/
+  void writehdr(BeamHeaderType* hdr, const HeaderInfo& info);
+
+  /** Flip the band in a header, as is done when the data's channels are reversed. **/
+  void flipband(BeamHeaderType* hdr);
+
+  /** Convert a GPS timestamp (timeval + extra nanoseconds) to seconds since the Unix epoch. **/
+  inline double unixtime(const struct timeval& tv, double nano) {
+    return (double)tv.tv_sec + 1e-6 * (double)tv.tv_usec + 1e-9 * nano;
+  }
+
+  /** A non-owning view of contiguous data, for zero-copy access. **/
+  template <typename T> struct View {
+    T* data = nullptr;
+    size_t size = 0;
+    T* begin() const { return data; }
+    T* end() const { return data + size; }
+    T& operator[](size_t i) const { return data[i]; }
+  };
 }  // namespace shazam
 
 #endif
